@@ -1,0 +1,22 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter / Colab
+.ipynb_checkpoints/
+
+# Private values
+.env
+
+# Large project data and trained models
+data/
+models/
+*.h5
+*.keras
+*.pt
+*.pth
+
+# Large video files
+*.mp4
+*.avi
+*.mov
