@@ -2,6 +2,10 @@
 
 A computer-vision project that converts an angled phone photo of a document into a flat, black-and-white scanned image.
 
+## Example Result
+
+![Final scanned document](scanned_document.png)
+
 ## Pipeline
 
 1. Convert the image to grayscale.
