@@ -1,0 +1,37 @@
+# Cairo Junction Vehicle Counter
+
+Watches a traffic video, tracks each vehicle and **counts it once when it crosses a line**, split into car / bus / truck / motorcycle,
+with live totals drawn on the video.
+
+**Creative part - traffic trail heat map + flow chart:** all vehicle paths are drawn on one heat map of the road, and a chart shows how many vehicles passed every 5 seconds.
+
+## Result
+
+Counted vs counted by hand on your clip: **fill in (e.g. "my count 48 vs hand count 50")**. *Report the error honestly - on a synthetic clip the notebook matches the known total, but that is not a real result.*
+
+## How it works
+1. Background subtraction (MOG2) finds moving blobs. 2. A centroid tracker gives each blob an ID. 3. A vehicle is counted when its path crosses the counting line (once per ID).
+4. Class = size rules, or a small CNN trained on crops of your own tracked vehicles (label them in the notebook). 5. Save an annotated video, trail heat map and per-interval chart.
+
+## How to run (Google Colab - easiest)
+
+1. Push this repo to GitHub (public). Open `09-vehicle-counter/demo.ipynb` in Colab: *File > Open notebook > GitHub tab*, or open it from the repo page.
+2. CPU is enough. Upload your own traffic clip (keep it short, under ~1 minute) to the Colab files panel, or use a clip from a public dataset - **do not commit big videos**.
+3. Run the first cell - it clones the repo and installs what is needed. Then run the rest top to bottom.
+4. Set `DATA_SOURCE` near the top to the real dataset (`"synthetic"` is only a quick smoke test; its numbers are not results).
+5. When you are happy with the results, set `PUSH = True` in the last cell. It asks for a GitHub token with a hidden prompt, pushes `results/` once and never stores the token. **Never paste a token or `kaggle.json` into a file in the repo.**
+
+Locally: `pip install -r requirements.txt` then open the notebook in Jupyter.
+
+## What I learned
+
+*(Write 2-3 sentences in your own words.)*
+
+## Built with
+
+Python, OpenCV, NumPy, TensorFlow/Keras (optional crop classifier).
+
+## Where it breaks
+- Background subtraction merges vehicles that overlap, so queues are under-counted.
+- Shadows, camera shake and slow or stopped traffic hurt it. Fixed camera only.
+- Size rules mix up a large car and a small truck.
