@@ -92,3 +92,27 @@ def preprocess_drawing(img, light_background=False, size=32, pad=3):
     if light_background:
         out = 1 - out
     return out[None, :, :, None]
+
+
+def export_hijja_hf(dest, per_class=400, repo="arbml/Hijja2", seed=0):
+    """Hijja (children's handwritten Arabic letters) from the Hugging Face Hub - no account needed.
+    Writes up to `per_class` grayscale images per letter into dest/<letter>/*.png and returns (dest, counts)."""
+    import io
+    import re
+    from datasets import Image as HFImage, load_dataset
+    from PIL import Image
+    ds = load_dataset(repo, split="train", streaming=True).cast_column("image", HFImage(decode=False))
+    names = ds.features["label"].names
+    safe = [re.sub(r"[^0-9A-Za-z]+", "_", n).strip("_") for n in names]
+    counts = {n: 0 for n in safe}
+    dest = Path(dest)
+    for n in safe:
+        (dest / n).mkdir(parents=True, exist_ok=True)
+    for row in ds.shuffle(seed=seed, buffer_size=5000):
+        n = safe[row["label"]]
+        if counts[n] < per_class:
+            Image.open(io.BytesIO(row["image"]["bytes"])).convert("L").save(dest / n / f"{counts[n]:04d}.png")
+            counts[n] += 1
+        if all(c >= per_class for c in counts.values()):
+            break
+    return str(dest), counts

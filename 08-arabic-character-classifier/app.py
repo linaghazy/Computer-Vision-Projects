@@ -49,7 +49,8 @@ def predict(canvas):
         return "Draw a letter first", {}
     p = model.predict(x, verbose=0)[0]
     top = np.argsort(p)[::-1][:3]
-    return f"## {LETTERS[top[0]]}   ({p[top[0]] * 100:.0f}% sure)", {CLASS_LABELS[i]: float(p[i]) for i in top}
+    labels = meta.get("classes") or CLASS_LABELS
+    return f"## {labels[top[0]]}   ({p[top[0]] * 100:.0f}% sure)", {labels[i]: float(p[i]) for i in top}
 
 
 with gr.Blocks(title="Arabic character classifier") as demo:
