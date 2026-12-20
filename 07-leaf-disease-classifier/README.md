@@ -16,7 +16,7 @@ Real run in Google Colab (CPU), PlantVillage **tomato** leaves, 10 classes (9 di
 | MobileNetV2 transfer learning (frozen head, then fine-tuned) | **78.7%** |
 
 **Honest reading:** the simple classical model beat the CNN here. Likely reasons: only 100 images per class and CPU-length training, so the CNN had little data to adapt to, and PlantVillage photos are taken on a plain background, so colour alone already separates many diseases. The fine-tuning step also made training accuracy dip before recovering (see `training_curves` in the notebook). With more images per class and a GPU I would expect the CNN to win; I did not test that.
-The confusion matrix shows the hardest classes: Early blight (53%) and Target spot (53%) are often mixed up with each other and with spider mites.
+The confusion matrix shows the weakest classes: Early blight and Target spot are each recognised only about 53% of the time, and Target spot is often mistaken for two-spotted spider mites (about a third of its test images).
 
 *Data: PlantVillage via the Hugging Face copy `DScomp380/plant_village` (the original download site refused the download, `DATA_SOURCE = "huggingface"` in the notebook).*
 
