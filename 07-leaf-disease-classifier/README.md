@@ -7,12 +7,18 @@ colour moments, texture + kNN) and then a **transfer-learning CNN** (frozen Mobi
 
 ## Result
 
+Real run in Google Colab (CPU), PlantVillage **tomato** leaves, 10 classes (9 diseases + healthy), 100 images per class
+(700 train / 150 validation / 150 test, split per class so the test images are never seen in training).
+
 | Model | Test accuracy |
 |---|---|
-| Classical (HSV + LBP + kNN) | **fill from your Colab run** |
-| MobileNetV2 transfer learning | **fill from your Colab run** |
+| Classical (HSV colour + texture + kNN) | **84.0%** |
+| MobileNetV2 transfer learning (frozen head, then fine-tuned) | **78.7%** |
 
-*(Dataset: PlantVillage, via `tensorflow_datasets` or Kaggle. Note PlantVillage photos have plain backgrounds, so field photos will score lower - mention that in your write-up.)*
+**Honest reading:** the simple classical model beat the CNN here. Likely reasons: only 100 images per class and CPU-length training, so the CNN had little data to adapt to, and PlantVillage photos are taken on a plain background, so colour alone already separates many diseases. The fine-tuning step also made training accuracy dip before recovering (see `training_curves` in the notebook). With more images per class and a GPU I would expect the CNN to win; I did not test that.
+The confusion matrix shows the hardest classes: Early blight (53%) and Target spot (53%) are often mixed up with each other and with spider mites.
+
+*Data: PlantVillage via the Hugging Face copy `DScomp380/plant_village` (the original download site refused the download, `DATA_SOURCE = "huggingface"` in the notebook).*
 
 ## How it works
 1. Split the data per class (stratified) so test images are never seen in training.
