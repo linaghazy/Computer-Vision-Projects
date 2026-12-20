@@ -8,6 +8,11 @@ A tiny camera pipeline written from scratch: it turns a raw Bayer sensor image i
 **Creative part - live controls:** a Gradio app lets you pick the stage, switch demosaic method, switch white balance
 (none / gray-world / manual R-G-B gains) and slide the gamma, and watch the picture change instantly.
 
+## The interactive app (screenshots from Colab)
+
+![app](results/app_screenshot_1.png)
+![controls](results/app_screenshot_2.png)
+
 ## Result
 
 On a synthetic test scene (so the true answer is known): bilinear demosaic **29.6 dB PSNR vs 25.9 dB for nearest-neighbour**;
