@@ -303,3 +303,52 @@ def simulate_exposures(rad, times=(0.0005, 0.006, 0.07, 0.8), seed=0):
         lin = np.clip(rad * t + rng.normal(0, 0.002, rad.shape), 0, 1)
         imgs.append((255 * lin ** (1 / 2.2)).astype(np.uint8))
     return imgs, list(times)
+
+
+# ------------------------------------------------------------------ traffic video (vehicle counter)
+VEHICLE_SIZES = {"motorcycle": (14, 28), "car": (36, 66), "truck": (46, 104), "bus": (52, 132)}   # (width, length) px
+
+
+def synth_traffic_video(n_frames=520, size=(640, 360), seed=0, per_lane=7):
+    """Top-down-ish traffic clip: vehicles drive downwards through 3 lanes (constant speed per lane, no overtaking).
+
+    Returns (frames, line_y, truth) where truth = number of vehicles of each class whose centre crosses the counting
+    line (a horizontal line at 60% of the height) during the clip.
+    """
+    rng = _rng(seed)
+    W, H = size
+    line_y = int(H * 0.6)
+    lanes = [W * 0.30, W * 0.50, W * 0.70]
+    lane_speed = [2.6, 3.0, 3.4]
+    road = np.full((H, W, 3), (70, 70, 70), np.uint8)
+    road[:, : int(W * 0.18)] = (60, 110, 60)
+    road[:, int(W * 0.82):] = (60, 110, 60)
+    for lx in (W * 0.40, W * 0.60):
+        for y in range(0, H, 40):
+            cv2.line(road, (int(lx), y), (int(lx), y + 20), (210, 210, 210), 2)
+    classes = list(VEHICLE_SIZES)
+    probs = np.array([0.15, 0.5, 0.2, 0.15])
+    vehicles = []
+    for li, lx in enumerate(lanes):
+        y = -20.0
+        for _ in range(per_lane):
+            cls = classes[rng.choice(4, p=probs)]
+            w, l = VEHICLE_SIZES[cls]
+            y -= l + rng.uniform(70, 170)
+            vehicles.append({"cls": cls, "w": w, "l": l, "x": lx + rng.normal(0, 2), "y": y, "v": lane_speed[li],
+                             "color": tuple(int(c) for c in rng.integers(40, 230, 3))})
+    frames, truth = [], {c: 0 for c in classes}
+    crossed = set()
+    for t in range(n_frames):
+        f = road.copy()
+        for k, v in enumerate(vehicles):
+            v["y"] += v["v"]
+            if k not in crossed and v["y"] + v["l"] / 2 >= line_y:
+                crossed.add(k)
+                truth[v["cls"]] += 1
+            if -v["l"] < v["y"] < H:
+                x0, y0 = int(v["x"] - v["w"] / 2), int(v["y"])
+                cv2.rectangle(f, (x0, y0), (x0 + v["w"], y0 + v["l"]), v["color"], -1)
+                cv2.rectangle(f, (x0 + 2, y0 + 4), (x0 + v["w"] - 2, y0 + min(14, v["l"] // 3)), (30, 30, 30), -1)
+        frames.append(np.clip(f + rng.normal(0, 3, f.shape), 0, 255).astype(np.uint8))
+    return frames, line_y, truth
