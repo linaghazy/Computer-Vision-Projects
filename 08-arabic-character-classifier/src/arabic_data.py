@@ -43,7 +43,7 @@ def load_image_folder_gray(root, size=32, test_frac=0.2, seed=42):
     """Alternative dataset layout (e.g. Hijja): root/<class>/*.png -> 32x32 grayscale arrays + stratified split."""
     from common.dl import list_image_folder, stratified_split
     paths, labels, classes = list_image_folder(root)
-    sp = stratified_split(paths, labels, val_frac=0.0001, test_frac=test_frac, seed=seed)
+    sp = stratified_split(paths, labels, val_frac=0.05, test_frac=test_frac, seed=seed)
 
     def load(ps):
         return np.stack([cv2.resize(cv2.imread(p, cv2.IMREAD_GRAYSCALE), (size, size), interpolation=cv2.INTER_AREA)
