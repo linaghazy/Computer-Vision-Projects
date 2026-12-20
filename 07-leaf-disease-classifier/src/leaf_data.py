@@ -53,3 +53,27 @@ def export_plantvillage_tfds(dest, name_contains="tomato", per_class=200):
         if all(c >= per_class for c in counts.values()):
             break
     return str(dest), {wanted[i]: c for i, c in counts.items()}
+
+
+def export_plantvillage_hf(dest, name_contains="tomato", per_class=200, repo="DScomp380/plant_village", seed=0):
+    """Backup source: the PlantVillage copy on the Hugging Face Hub (no account needed, works in Colab).
+    Streams the dataset and writes `per_class` images per matching class into dest/<class>/."""
+    import io
+    from datasets import Image as HFImage, load_dataset
+    from PIL import Image
+    ds = load_dataset(repo, split="train", streaming=True).cast_column("image", HFImage(decode=False))
+    names = ds.features["label"].names
+    wanted = {i: n for i, n in enumerate(names) if name_contains.lower() in n.lower()}
+    counts = {i: 0 for i in wanted}
+    dest = Path(dest)
+    for n in wanted.values():
+        (dest / n).mkdir(parents=True, exist_ok=True)
+    for row in ds.shuffle(seed=seed, buffer_size=2000):
+        lab = row["label"]
+        if lab in wanted and counts[lab] < per_class:
+            img = Image.open(io.BytesIO(row["image"]["bytes"])).convert("RGB")
+            img.save(dest / wanted[lab] / f"{counts[lab]:04d}.jpg", quality=92)
+            counts[lab] += 1
+        if all(c >= per_class for c in counts.values()):
+            break
+    return str(dest), {wanted[i]: c for i, c in counts.items()}
