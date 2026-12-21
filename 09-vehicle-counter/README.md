@@ -11,6 +11,9 @@ with live totals drawn on the video.
 This shows the pipeline (background subtraction, tracking, line crossing, size rules) works when the scene is clean. **It does not show how accurate it is on a real road.** I have not run it on a real traffic video yet, so I report no real-world error here.
 To get a real number: run the notebook on your own short clip (`DATA_SOURCE = "upload"`), count the vehicles by hand, and compare.
 
+![synthetic demo](results/demo_synthetic.png)
+*Output on the generated test clip (not real footage): counting line with live totals, trail heat map, and vehicles per 5 seconds.*
+
 ## How it works
 1. Background subtraction (MOG2) finds moving blobs. 2. A centroid tracker gives each blob an ID. 3. A vehicle is counted when its path crosses the counting line (once per ID).
 4. Class = size rules, or a small CNN trained on crops of your own tracked vehicles (label them in the notebook). 5. Save an annotated video, trail heat map and per-interval chart.
