@@ -16,6 +16,14 @@ A computer-vision project that converts an angled phone photo of a document into
 6. Use `warpPerspective` to flatten the document.
 7. Apply adaptive thresholding to create a scanned effect.
 
+## Sample photos (generated)
+
+The `samples/` folder has 5 **generated** page photos (angled, with shadow and a wooden background), made by `samples/make_samples.py`. They are not real camera photos and contain no personal information. The same scanner steps as the notebook found the page corners and flattened all **5 of 5**.
+
+![Before and after](samples/before_after.png)
+
+*Real phone photos are harder (shadows, paper the same colour as the table). This only shows the pipeline works on clean, controlled input.*
+
 ## Dataset
 
 I tested the scanner using 30 self-captured document images with different angles, lighting conditions, shadows, and backgrounds.
