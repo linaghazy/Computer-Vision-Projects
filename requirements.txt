@@ -1,3 +1,15 @@
 opencv-python==5.1.0
 numpy==2.4.6
 matplotlib==3.10.0
+
+# Added for projects 06-11 (the notebooks install these automatically in Colab)
+scikit-learn
+scikit-image
+scipy
+pillow
+tensorflow
+keras>=3
+gradio
+huggingface_hub
+pyarrow
+datasets
