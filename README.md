@@ -26,11 +26,10 @@ The project can batch-process multiple document images and combine successful sc
 
 ## How to Run
 
-1. Open `document_scanner.ipynb` in Google Colab.
-2. Upload a document image to Colab.
-3. Set the correct image path in `image_name`.
-4. Run all cells from top to bottom.
-5. Download the resulting scanned image.
+1. Open `1_Document_scanner-2.ipynb` in Google Colab (*File > Open notebook > GitHub*).
+2. Upload a document photo to the Files panel as `doc.jpeg` (or change `image_name` in the notebook).
+3. Run all cells from top to bottom. The scan is saved as `scanned_document.png`.
+4. For the batch/PDF feature, put several photos in a folder called `input_images` and run the last cells. They save `batch_scanned_documents.pdf`.
 
 ## Built With
 
