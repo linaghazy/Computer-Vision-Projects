@@ -42,7 +42,7 @@ Locally: `pip install -r requirements.txt` then `python 07-leaf-disease-classifi
 
 ## What I learned
 
-*(Write 2-3 sentences in your own words.)*
+I expected the deep-learning model to win, but my simple colour and texture method got 84.0% and the CNN got 78.7%. With only 100 images per class and a CPU, the CNN did not have enough to learn from. The confusion matrix and Grad-CAM helped me see which diseases get mixed up, and I learned not to trust a model just because it sounds more advanced.
 
 ## Built with
 

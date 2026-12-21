@@ -35,7 +35,7 @@ Locally: `pip install -r requirements.txt` then `python 06-isp-demo/main.py --de
 
 ## What I learned
 
-*(Write 2-3 sentences in your own words.)*
+I learned that a camera image goes through many small steps before it looks like a photo, and each step can lose some quality. Bilinear demosaicing gave 29.61 dB against 25.85 dB for the simple nearest method, so the choice of method really shows in the numbers. The full pipeline ended lower (21.37 dB) because the errors add up along the way.
 
 ## Built with
 

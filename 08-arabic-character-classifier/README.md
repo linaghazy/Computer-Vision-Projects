@@ -40,7 +40,7 @@ Locally: `pip install -r requirements.txt` then `python 08-arabic-character-clas
 
 ## What I learned
 
-*(Write 2-3 sentences in your own words.)*
+This was the hardest dataset for me: 29 letters, many of them differ only by a dot, and 32x32 pixels hide the dots, so I got 58.4%. The biggest lesson was to test the whole app path and not only the test set. My drawing pipeline matched the direct prediction on only 74 of 200 samples, so the app is weaker than the accuracy suggests.
 
 ## Built with
 

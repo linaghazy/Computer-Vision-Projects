@@ -36,7 +36,7 @@ Locally: `pip install -r requirements.txt` then `python 10-crowd-density/app.py`
 
 ## What I learned
 
-*(Write 2-3 sentences in your own words.)*
+I learned that you do not always need dot-by-dot labels: I trained a network so its density map adds up to the real head count, and it reached an error of about 19.6 people per image. It also classified the crowd level 83.2% of the time, against 62.7% for my classical method. It under-counts very big crowds, and because only totals were used, its heat maps are blurry.
 
 ## Built with
 

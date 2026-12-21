@@ -30,7 +30,7 @@ Locally: `pip install -r requirements.txt` then open the notebook in Jupyter.
 
 ## What I learned
 
-*(Write 2-3 sentences in your own words.)*
+I learned how a counter is built from small parts: background subtraction, tracking each vehicle, and counting it once when it crosses a line. I tested it on a clip I generated with known truth and it counted 19 of 19, but that is an easy scene. I still need a real traffic video before I can say how well it works on a real road.
 
 ## Built with
 

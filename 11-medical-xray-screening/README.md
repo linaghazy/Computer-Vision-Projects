@@ -54,7 +54,7 @@ Locally: `pip install -r requirements.txt` then `python 11-medical-xray-screenin
 
 ## What I learned
 
-*(Write 2-3 sentences in your own words.)*
+Accuracy alone can hide problems. At the default threshold the model caught 99.2% of pneumonia cases, but it only cleared 36.3% of normal X-rays, so many healthy people would be flagged. I also saw in Grad-CAM that it sometimes looks at image edges and the letter marker, so the model can learn shortcuts, and this is a study project, not a medical tool.
 
 ## Built with
 
