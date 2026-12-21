@@ -6,15 +6,22 @@ Estimates how many people are in a photo, draws a **heat map** of where the crow
 
 ## Result
 
-| Method | MAE (people) | Level accuracy |
-|---|---|---|
-| Classical (edge density) | **fill** | **fill** |
-| Learned density network (MobileNetV2) | **fill** | **fill** |
+ShanghaiTech **Part B** (street scenes): 400 training images, 316 test images, 9 to 539 people per image (mean 123). Levels come from the training counts: SAFE below 65 people, CAUTION 65 to 138, OVERCROWDED above 138.
 
-*(Dataset: ShanghaiTech. The density map is built from head points, so its sum equals the true count.)*
+| Method | How good is the count? | Level accuracy (3 levels) |
+|---|---|---|
+| Classical (edge density, no training) | not a count: correlation with the true count r = 0.59 (Spearman 0.70) | **62.7%** |
+| Learned density network (MobileNetV2) | **MAE 19.6 people** (mean true count 124) | **83.2%** |
+
+![heat maps](results/heatmaps.png)
+
+**How to read this honestly.**
+- The learned network clearly beats the classical baseline on the same 316 test images. On busy scenes (over about 300 people) it **under-counts** (see the scatter in the notebook), which is the usual failure of this kind of model.
+- **Important difference from the usual method:** the public Hugging Face copy of ShanghaiTech (`KTAEHWA/shanghaitech-crowd-counting`) has the images and the *total head count per image*, but **not the head coordinates**. So I could not train on point-based density maps. Instead, the network is trained so that **the sum of its density map matches the true count** (weak supervision). The count works well, but the **heat maps are coarse and blurry**: the network learned how many people there are better than exactly where each one stands. The classical heat map is sharper but much less accurate as a count.
+- Images were resized to 512 px wide before training and testing. Training took 12 epochs on a CPU, with the MobileNetV2 part frozen.
 
 ## How it works
-1. Turn head points into a smooth density map. 2. Baseline: edge density correlates with crowd size. 3. Network: MobileNetV2 features to a density map; sum = count.
+1. Turn head points into a smooth density map. 2. Baseline: edge density correlates with crowd size. 3. Network: frozen MobileNetV2 features to a density map; sum = count. With head coordinates it trains on density maps; with count-only data (as in my run) it trains on the sum.
 4. Level thresholds come from the training counts. 5. `app.py`: upload an image, get count + heat map + banner.
 
 ## How to run (Google Colab - easiest)
