@@ -8,8 +8,35 @@ Transfer learning (MobileNetV2) to tell NORMAL from PNEUMONIA chest X-rays, eval
 
 ## Result
 
-At threshold 0.5 on the official test set: precision **fill**, recall **fill**, ROC-AUC **fill**. Confusion matrix in `results/`.
-*(Dataset: Kaggle "Chest X-Ray Images (Pneumonia)". Its classes are imbalanced and the official validation set is tiny, so the notebook re-splits train+val and keeps the official test set untouched.)*
+Official test set (624 X-rays: 234 normal, 390 pneumonia), model trained on 1,000 + 1,000 images, CPU run:
+
+| Threshold 0.5 | Value |
+|---|---|
+| Accuracy | **75.6%** |
+| PNEUMONIA recall (cases caught) | **99.2%** (387 of 390) |
+| PNEUMONIA precision | **72.2%** |
+| NORMAL recall (healthy correctly cleared) | **36.3%** (85 of 234) |
+| ROC-AUC | **0.947** |
+
+![confusion matrix](results/confusion_matrix.png)
+
+**How to read this honestly.** At 0.5 the model almost never misses pneumonia, but it also calls 149 of the 234 normal X-rays "pneumonia". The ROC-AUC of 0.947 says the model *ranks* cases well, so the weak point is the default threshold, not only the model. Raising the threshold helps:
+
+| Threshold | Precision | Recall | Normals cleared | Missed cases |
+|---|---|---|---|---|
+| 0.50 | 0.722 | 0.992 | 85 / 234 | 3 |
+| 0.70 | 0.746 | 0.987 | 103 / 234 | 5 |
+| 0.90 | 0.801 | 0.969 | 140 / 234 | 12 |
+
+That trade-off is exactly what the threshold slider in the app shows (curves: `results/roc_pr.png`). The test set comes from a different distribution than the training set, which is a known reason this dataset's test accuracy is lower than its validation accuracy. Fine-tuning was also unstable (the loss jumped at the start of fine-tuning), so a lower fine-tuning learning rate is the first thing I would try.
+
+![roc and precision-recall](results/roc_pr.png)
+
+**Grad-CAM check (`results/gradcam_cases.png`).** In several examples the hot spots sit on the image edges and the letter marker ("R"), not on the lungs. That suggests the model partly uses image quirks as shortcuts, so these numbers should not be read as "it understands disease".
+
+![gradcam](results/gradcam_cases.png)
+
+*(Data: the public Hugging Face copy `hf-vision/chest-xray-pneumonia` of the Kaggle "Chest X-Ray Images (Pneumonia)" dataset, so no Kaggle key was needed. I used a class-balanced subset of 1,000 images per class for training so it runs on a CPU, and the full official test set. The notebook re-splits train/val 85/15 and keeps the test set untouched.)*
 
 ## How it works
 1. Re-split train/val (85/15), keep test. 2. Class weights for the imbalance. 3. Frozen MobileNetV2 + head, then fine-tune.
