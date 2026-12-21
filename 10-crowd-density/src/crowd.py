@@ -165,3 +165,77 @@ def load_shanghaitech(root, part="B", split="train"):
         pts = loadmat(gt)["image_info"][0, 0][0, 0][0]
         items.append((str(p), np.asarray(pts, np.float32)))
     return items
+
+
+# ------------------------------------------------------------------ count-only data (Hugging Face copy of ShanghaiTech)
+def export_shanghaitech_hf(dest, part="B", width=512, repo="KTAEHWA/shanghaitech-crowd-counting"):
+    """The public Hugging Face copy of ShanghaiTech has the images and the TRUE HEAD COUNT per image, but not the
+    head coordinates. Images are resized to `width` px wide (the count does not change). Returns
+    (train_items, test_items) shaped like load_shanghaitech(), but each 'points' array is a dummy of the right LENGTH
+    (so len(points) is the true count): use make_count_sequence() to train, never points_to_density()."""
+    import io
+    import pyarrow.parquet as pq
+    from huggingface_hub import hf_hub_download, list_repo_files
+    dest = Path(dest)
+    files = list_repo_files(repo, repo_type="dataset")
+    out = {}
+    for split in ("train", "test"):
+        items = []
+        for f in sorted(x for x in files if x.startswith(f"data/part_{part}_{split}") and x.endswith(".parquet")):
+            pf = pq.ParquetFile(hf_hub_download(repo, f, repo_type="dataset"))
+            for g in range(pf.num_row_groups):
+                for r in pf.read_row_group(g).to_pylist():
+                    img = cv2.imdecode(np.frombuffer(r["image"]["bytes"], np.uint8), cv2.IMREAD_COLOR)
+                    s = width / img.shape[1]
+                    img = cv2.resize(img, (width, int(round(img.shape[0] * s))), interpolation=cv2.INTER_AREA)
+                    d = dest / split
+                    d.mkdir(parents=True, exist_ok=True)
+                    path = d / r["file_name"]
+                    cv2.imwrite(str(path), img)
+                    items.append((str(path), np.zeros((int(r["count"]), 2), np.float32)))
+        out[split] = items
+    return out["train"], out["test"]
+
+
+def build_count_trainer(net):
+    """Wrap the density net so that the SUM of its density map is trained to match the image's head count
+    (weak supervision: no head coordinates needed). Training the wrapper trains `net`, so heat maps still work."""
+    import keras
+    from keras import layers
+    total = layers.Lambda(lambda t: keras.ops.sum(t, axis=(1, 2, 3)), name="density_sum")(net.output)
+    wrapper = keras.Model(net.input, total, name="count_trainer")
+    wrapper.compile(keras.optimizers.Adam(1e-3), "mae")
+    return wrapper
+
+
+def _count_sequence():
+    import keras
+
+    class CountSequence(keras.utils.PyDataset):
+        """Whole images (already resized to one width) + their head count; random horizontal flips."""
+
+        def __init__(self, items, batch_size=4, steps=100, seed=0, **kw):
+            super().__init__(**kw)
+            self.items, self.bs, self.steps = items, batch_size, steps
+            self.rng = np.random.default_rng(seed)
+
+        def __len__(self):
+            return self.steps
+
+        def __getitem__(self, i):
+            xs, ys = [], []
+            for _ in range(self.bs):
+                path, pts = self.items[int(self.rng.integers(len(self.items)))]
+                img = cv2.imread(str(path))
+                if self.rng.random() < 0.5:
+                    img = img[:, ::-1]
+                img = cv2.resize(cv2.cvtColor(np.ascontiguousarray(img), cv2.COLOR_BGR2RGB), (512, 384))
+                xs.append(img.astype(np.float32))
+                ys.append(len(pts) * DENSITY_SCALE)
+            return np.stack(xs), np.asarray(ys, np.float32)
+
+    return CountSequence
+
+
+def make_count_sequence(items, **kw):
+    return _count_sequence()(items, **kw)
