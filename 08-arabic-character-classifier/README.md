@@ -4,7 +4,7 @@ A small CNN that recognises a single handwritten Arabic letter (29 classes in th
 This is **character classification, not OCR** (it does not read words or lines).
 
 **Creative part - draw-a-letter app:** draw a letter with the mouse in the Gradio sketchpad and the model guesses it live.
-The drawing is centred and resized the same way as the training images, and the notebook checks that this drawing path gives the same answer as the direct one.
+The drawing is cropped, centred and resized to 32x32 before prediction. **Known limitation:** this does not match the training images well enough yet (see the check in the Result section), so the draw-a-letter app is less reliable than the test accuracy suggests.
 
 ## Result
 
@@ -13,10 +13,16 @@ Real run in Google Colab (CPU) on **Hijja** (handwritten Arabic letters written 
 
 **Test accuracy: 58.4%** on the 2,320 unseen images (chance would be about 3.4%).
 
-**Honest reading:** this is a hard dataset (children's handwriting is messy, many letters differ only by a dot, and 32x32 pixels hide the dots), and I trained a small CNN for a short time on a subset (400 per letter, not the full ~47,000 images). The confusion matrix has a clear diagonal, but many mistakes are visually similar letters, and `results/mistakes.png` in the notebook shows examples. The notebook also checks that the drawing pipeline (crop, centre, resize) gives the same answer as direct prediction; it passed on the test samples I looked at, but I did not record the exact count.
+**Honest reading:** this is a hard dataset (children's handwriting is messy, many letters differ only by a dot, and 32x32 pixels hide the dots), and I trained a small CNN for a short time on a subset (400 per letter, not the full ~47,000 images). The confusion matrix has a clear diagonal, but many mistakes are visually similar letters, and `results/mistakes.png` in the notebook shows examples. The notebook also checks the drawing pipeline (crop, centre, resize) against direct prediction: **it gives the same answer for only 74 of 200 test samples (37%)**, so it does not match well. A likely cause is that the pipeline stretches every letter to fill the frame, while the training images keep each letter's natural size and position; I did not fix or test this.
 Using the full dataset, more epochs and a GPU would be the next step; I did not test that.
 
 *Data: Hijja via the Hugging Face copy `arbml/Hijja2` (`DATA_SOURCE = "huggingface"`). Hijja replaces AHCD here because Kaggle needs an account key.*
+
+![confusion matrix](results/confusion_matrix.png)
+*29 letters, 2,320 test images, macro-F1 0.566. Most confused: ya as ba (29 images), kaf as lam (28).*
+
+![mistakes](results/mistakes.png)
+*First 10 mistakes (true letter, predicted letter and confidence on top of each image).*
 
 ## How it works
 1. Load the Hijja images (or the AHCD CSV files), resized to 32x32, normalise, stratified split. 2. Small CNN (conv + BatchNorm + dropout), augmentation with small shifts/rotations.
