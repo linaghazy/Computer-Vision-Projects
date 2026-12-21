@@ -66,3 +66,39 @@ def plot_roc_pr(y_true, p_pos, path=None):
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(path, dpi=120)
     return fig
+
+
+def export_xray_hf(dest, per_class_train=1000, repo="hf-vision/chest-xray-pneumonia", seed=0):
+    """Public Hugging Face copy of the Kaggle chest-xray-pneumonia dataset (no account/key needed).
+    Writes dest/train/{NORMAL,PNEUMONIA}/ (a class-balanced subset of the official train split, so it trains on a
+    CPU runtime) and dest/test/{NORMAL,PNEUMONIA}/ (the FULL official test split, 624 images). Returns dest."""
+    import io
+    import pyarrow.parquet as pq
+    from huggingface_hub import hf_hub_download, list_repo_files
+    from PIL import Image
+    dest = Path(dest)
+    names = ["NORMAL", "PNEUMONIA"]
+    files = list_repo_files(repo, repo_type="dataset")
+    rng = np.random.default_rng(seed)
+
+    def dump(split, limit):
+        shards = sorted(f for f in files if f.startswith(f"data/{split}-") and f.endswith(".parquet"))
+        counts = {n: 0 for n in names}
+        for sh in shards:
+            pf = pq.ParquetFile(hf_hub_download(repo, sh, repo_type="dataset"))
+            for g in range(pf.num_row_groups):
+                for r in pf.read_row_group(g).to_pylist():
+                    n = names[int(r["label"])]
+                    if limit is not None and counts[n] >= limit:
+                        continue
+                    d = dest / split / n
+                    d.mkdir(parents=True, exist_ok=True)
+                    Image.open(io.BytesIO(r["image"]["bytes"])).convert("L").resize((256, 256)).save(d / f"{split}_{n}_{counts[n]:05d}.png")
+                    counts[n] += 1
+            if limit is not None and all(c >= limit for c in counts.values()):
+                break
+        return counts
+
+    print("train:", dump("train", per_class_train))
+    print("test :", dump("test", None))
+    return dest
