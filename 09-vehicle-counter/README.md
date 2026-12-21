@@ -7,7 +7,9 @@ with live totals drawn on the video.
 
 ## Result
 
-Counted vs counted by hand on your clip: **fill in (e.g. "my count 48 vs hand count 50")**. *Report the error honestly - on a synthetic clip the notebook matches the known total, but that is not a real result.*
+**Tested on a generated clip with known ground truth (520 frames, 25 fps), not on real footage.** The counter found **19 of the 19** vehicles that cross the line, and the per-class counts matched too (9 cars, 4 motorcycles, 3 buses, 3 trucks).
+This shows the pipeline (background subtraction, tracking, line crossing, size rules) works when the scene is clean. **It does not show how accurate it is on a real road.** I have not run it on a real traffic video yet, so I report no real-world error here.
+To get a real number: run the notebook on your own short clip (`DATA_SOURCE = "upload"`), count the vehicles by hand, and compare.
 
 ## How it works
 1. Background subtraction (MOG2) finds moving blobs. 2. A centroid tracker gives each blob an ID. 3. A vehicle is counted when its path crosses the counting line (once per ID).
